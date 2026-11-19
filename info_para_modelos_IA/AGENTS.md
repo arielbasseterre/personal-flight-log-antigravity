@@ -7,7 +7,7 @@
 - **Pagos**: Mercado Pago SDK (`mercadopago` 3.x)
 - **Email**: Brevo API (ex Sendinblue)
 - **Scraping**: Playwright 1.64.1 (Chromium headless)
-- **Mobile**: Capacitor 6 (Android + PWA iOS)
+- **Mobile**: PWA instalable (sin build nativo; `@capacitor/core|filesystem|share` se usan desde la web)
 - **Hosting**: Render (Docker, Playwright image)
 - **PDF**: @react-pdf/renderer + PDF.js
 

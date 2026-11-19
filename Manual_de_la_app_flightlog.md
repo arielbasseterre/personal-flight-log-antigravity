@@ -18,7 +18,7 @@ FlightLog es una aplicación para **pilotos** que permite:
 - **Sincronizar roster con ARMS** — importa la programación mensual de tripulaciones (duty, vuelos, guardias, OFF, etc.)
 - **Exportar a calendario (WebCal/ICS)** — suscripción a calendario con Apple/Google Calendar (solo V2)
 - **Gestionar suscripción anual** via Mercado Pago
-- **Funcionar como PWA + app nativa** (Capacitor) en iOS y Android con soporte offline parcial
+- **Funcionar como web app / PWA instalable** en iOS y Android con soporte offline parcial (**no hay build nativo**: la app es solo web)
 
 Existe **una sola versión activa**: la **V2**.
 
@@ -65,7 +65,7 @@ personal-flight-log/
 │   ├── lib/
 │   │   └── airports.ts              # Datos de aeropuertos (IATA/ICAO)
 │   └── utils/
-│       ├── api.ts                   # Resolución de URL de API (Capacitor-aware)
+│       ├── api.ts                   # Resolución de URL de API (relativa en web)
 │       ├── aviation.ts              # Cálculos de tiempos de aviación
 │       ├── formatCalendar.ts        # Formateo para calendario
 │       ├── ics.ts                   # Generación de archivos ICS
@@ -79,7 +79,6 @@ personal-flight-log/
 ├── Dockerfile                       # Docker con Playwright
 ├── vite.config.ts                   # Configuración de Vite
 ├── tsconfig.json
-├── capacitor.config.ts
 └── package.json
 ```
 
@@ -109,12 +108,14 @@ Misma estructura base pero con menos funcionalidades. Diferencias clave:
 | **Auth** | Supabase Auth | — |
 | **Pagos** | Mercado Pago SDK | mercadopago 3.x |
 | **Email** | Brevo API (ex Sendinblue) | — |
-| **Scraping** | Playwright (Chromium headless) | 1.59 |
-| **Mobile** | Capacitor 6 (Android + PWA iOS) | 6.x |
+| **Scraping** | Playwright (Chromium headless) | 1.64.1 |
+| **Mobile** | PWA instalable (sin build nativo) | — |
 | **PDF** | @react-pdf/renderer + PDF.js | 4.x |
 | **Gráficos** | Recharts | 3.x |
 | **IA** | @google/genai (Gemini) | 1.x |
 | **Hosting** | Render (Docker) + Vercel (fallback) | — |
+
+> **La app es solo web (PWA instalable)**: no se publica en Google Play ni App Store. El código nativo (`android/`, `ios/`, `capacitor.config.ts`) y las deps de build nativo se retiraron en **Ago-2026** (ver `ai_context.md`). Solo quedan `@capacitor/core`, `filesystem` y `share`, porque **`Filesystem` y `Share` se usan desde la web** para exportar/descargar archivos.
 
 ## Dependencias npm clave
 
@@ -129,7 +130,7 @@ Misma estructura base pero con menos funcionalidades. Diferencias clave:
   "react": "^19.0.0",
   "@react-pdf/renderer": "^4.5.1",
   "recharts": "^3.8.1",
-  "@capacitor/core": "^6.0.0",
+  "@capacitor/core": "^6.0.0",   // Filesystem/Share se usan DESDE LA WEB (no hay build nativo)
   "motion": "^12.23.24"         // framer-motion sucesor
 }
 ```
@@ -187,6 +188,7 @@ Misma estructura base pero con menos funcionalidades. Diferencias clave:
 - **IP Autorizada en Brevo**: `74.220.48.29` (IP de Render)
 - **Función**: Enviar welcome emails a nuevos usuarios + notificaciones al admin
 - **Endpoint**: `POST https://api.brevo.com/v3/smtp/email`
+- ⚠️ **Plan Free — cuenta inactiva**: Brevo **elimina** las cuentas Free tras **4 meses sin actividad** (GDPR). El contador se reinicia con **cualquier login** en el dashboard o con un **envío real**. Detalle y decisión de no automatizarlo: `info_para_modelos_IA/DECISIONES_TECNICAS.md`.
 
 ## 5.3 Mercado Pago
 
@@ -222,7 +224,7 @@ Misma estructura base pero con menos funcionalidades. Diferencias clave:
 
 - **Cuenta**: Asociada al email de Ariel
 - **URL**: `https://personal-flight-log-antigravity-render.onrender.com`
-- **V1 URL (retirada)**: `https://flightlog-sin-roster.onrender.com` — servicio discontinuado el 27/10/2026
+- **V1 URL (retirada)**: `https://flightlog-sin-roster.onrender.com` — discontinuada el 27/10/2026. Su servicio de Render **sigue vivo pero está en OTRA cuenta**, así que sus horas de instancia no descuentan de esta cuenta (y un push a su repo dispararía un deploy que no controlamos).
 - **Tipo**: Web Service con Docker (Playwright image)
 - **Dockerfile**: `mcr.microsoft.com/playwright:v1.64.1-jammy` → `npx tsx server.ts`
 - **Auto-deploy**: Desde GitHub, rama `main`
@@ -235,7 +237,7 @@ Misma estructura base pero con menos funcionalidades. Diferencias clave:
 | `https://github.com/arielbasseterre/personal-flight-log-antigravity` | `main` |
 
 - **Push**: Al pushear a `main`, Render auto-deployea
-- **Repo V1 (histórico)**: `GRINGOSOFTtv-creator/FLIGHTLOG-SIN-ROSTER` — discontinuado el 27/10/2026. **No pushear**: si el servicio de Render sigue existiendo, un push dispararía un deploy.
+- **Repo V1 (histórico)**: `GRINGOSOFTtv-creator/FLIGHTLOG-SIN-ROSTER` — discontinuado el 27/10/2026. **No pushear**: su servicio de Render sigue vivo (en otra cuenta), así que un push dispararía un deploy que no controlamos.
 
 ## 5.8 Resend (Legacy)
 

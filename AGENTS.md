@@ -5,7 +5,8 @@
 - La **V1 (sin roster) fue discontinuada el 27/10/2026** y ya no está en uso.
 - Solo se mantiene la **V2**: este repositorio (`arielbasseterre/personal-flight-log-antigravity`).
 - **No hay cambios que replicar entre versiones**: todo cambio va únicamente acá.
-- El código de la V1 queda en `D:\app Antigravity\personal-flight-log sin roster` como archivo histórico: no editar ni pushear (su servicio de Render, si sigue existiendo, redeployaría).
+- El código de la V1 queda en `D:\app Antigravity\personal-flight-log sin roster` como archivo histórico: no editar ni pushear. Su servicio de Render **sigue vivo pero está en otra cuenta**, así que un push dispararía un deploy que no controlamos (y sus horas de instancia tampoco descuentan de esta cuenta).
+- **La app es solo web (PWA instalable)**: no hay build nativo. `android/`, `ios/` y `capacitor.config.ts` se retiraron en Ago-2026; `@capacitor/core|filesystem|share` se mantienen porque `Filesystem` y `Share` **se usan desde la web** para exportar/descargar archivos.
 
 ## ⚠️ Regla de Oro — Base de Datos Supabase
 
@@ -60,6 +61,13 @@ Están seteadas en:
 - **Local**: en `.env` (gitignored)
 
 Si como modelo necesitás una key para proponer un cambio, indicá que el usuario debe copiarla desde Render Dashboard o el `.env` local. **Nunca** sugerir hardcodear keys en el código.
+
+## Brevo (email transaccional) — cuenta Free
+
+- Cuenta y sender: `gringo.soft.ar@gmail.com`. Único uso: **welcome email** al registrar un usuario (`notifyNewUser`) y **aviso de reporte de bug**.
+- ⚠️ **Plan Free**: la cuenta se **elimina** tras **4 meses sin actividad** (GDPR, y no se puede recuperar). Se reinicia con **cualquier login** al dashboard o con un **envío real**; un ping HTTP **no** cuenta.
+- **No hay heartbeat automático**: se evaluó un cron mensual y **el usuario lo descartó** el 18/11/2026. La mitigación es entrar al dashboard periódicamente. Detalle: `info_para_modelos_IA/DECISIONES_TECNICAS.md`.
+- Si un envío falla con `unrecognised IP address`, es la lista blanca de IPs: ver `info_para_modelos_IA/ERRORES_CONOCIDOS.md` §1.
 
 ## Referencia Técnica del Proyecto
 

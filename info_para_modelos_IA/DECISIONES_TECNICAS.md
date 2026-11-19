@@ -16,10 +16,26 @@ Resend se usó originalmente para las Edge Functions de Supabase, pero:
 
 **Estado actual**: Resend está legacy, no activo. Todo usa Brevo desde `server.ts`.
 
+## ¿Por qué no hay heartbeat automático de Brevo? (18/11/2026)
+
+**Contexto**: Brevo avisó que la cuenta podía suspenderse/eliminarse por falta de uso.
+
+**Política real de Brevo (plan Free)** — [*About the deletion of inactive Free plan accounts*](https://help.brevo.com/hc/en-us/articles/4410311028626):
+- Las cuentas **Free** que no se usan durante **4 meses** se **eliminan** (GDPR). No se pueden recuperar.
+- Avisos por email a **30, 15, 7 y 1 día** antes.
+- **Cualquier login reinicia el período.** También cuenta como actividad cualquier **envío real** (transaccional o automatización).
+- Un `GET`/ping HTTP **no cuenta**: tiene que ser un envío real.
+
+**Por qué la cuenta quedó inactiva**: en la V2 Brevo solo se usa en el **registro de un usuario nuevo** (`notifyNewUser`) y en el **reporte de bug**. La app es solo con pago, así que pueden pasar meses sin registros → 0 envíos.
+
+**Decisión**: **no** se implementa un heartbeat automático (se evaluó un workflow de GitHub Actions que mandaba 1 mail real por mes y **el usuario lo descartó**). La mitigación es **entrar al dashboard de Brevo** periódicamente: el login del 18/11/2026 reinició el contador (~vencía 18/03/2027, primer aviso ~18/02/2027).
+
+**Si algún día se quiere automatizar**: un `cron` mensual que haga `POST https://api.brevo.com/v3/smtp/email` con la API key **solo hacia `gringo.soft.ar@gmail.com`**. Nunca a direcciones ajenas: los *hard bounces* (>0,2%) son lo que realmente suspende cuentas.
+
 ## ¿Por qué sin React Router (navegación por estado)?
 
-**Motivo**: La app es PWA + Capacitor. React Router puede causar problemas con:
-- URLs deep-link en Capacitor (rutas relativas vs absolutas)
+**Motivo**: La app es una **PWA web** (sin build nativo). React Router puede causar problemas con:
+- URLs deep-link / rutas relativas vs absolutas
 - Service Worker cacheo de rutas
 - Recarga en SPA servida por Express (`app.get("*")`)
 **Alternativa**: Estado `screen` en App.tsx con renderizado condicional. Más simple, predecible, y compatible con mobile.
