@@ -305,7 +305,6 @@ app.use(helmet({
 app.use((req, res, next) => {
   const allowedOrigins = [
     'https://personal-flight-log-antigravity-render.onrender.com',
-    'https://personal-flight-log-backend.onrender.com',
     'capacitor://localhost',
     'http://localhost',
     'http://localhost:5173',

@@ -11,7 +11,7 @@ export const getApiUrl = (endpoint: string): string => {
   if (isMobileNative) {
     // Si estás en producción móvil, apunta a tu servidor backend alojado en Render/Vercel.
     // Puedes configurar VITE_API_URL en tu .env móvil o usar el fallback por defecto.
-    const productionBackend = import.meta.env.VITE_API_URL || 'https://personal-flight-log-backend.onrender.com'; // Reemplazar con tu URL de Render real si difiere
+    const productionBackend = import.meta.env.VITE_API_URL || 'https://personal-flight-log-antigravity-render.onrender.com';
     return `${productionBackend.replace(/\/$/, '')}${endpoint}`;
   }
   
