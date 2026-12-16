@@ -403,3 +403,8 @@ ALTER TABLE app_config DISABLE ROW LEVEL SECURITY;
      -   * * F i x   3   -   U s e r   c a c h e * * :   N u e v a   f u n c i o n   ` c a c h e U s e r ( ) `   p e r s i s t e   u s u a r i o   e n   ` l o c a l S t o r a g e [ ' c a c h e d _ u s e r ' ] `   e n   l o g i n / l o g o u t ;   h a n d l e r s   r e c u p e r a n   d e   c a c h e   s i   o f f l i n e .  
      -   * * D e c i s i o n * * :   P u l l - t o - r e f r e s h   n a t i v o   * * d e s h a b i l i t a d o   i n t e n c i o n a l m e n t e * *   ( c o m p o r t a m i e n t o   a c t u a l ) .   S i   s e   d e s e a   r e s t a u r a r   e n   e l   f u t u r o ,   i m p l e m e n t a r   p u l l - t o - r e f r e s h   p e r s o n a l i z a d o   q u e   v e r i f i q u e   ` n a v i g a t o r . o n L i n e `   a n t e s   d e   r e c a r g a r .  
  
+
+## Actualizacion 16/12/2026 — Renovacion automatica eliminada
+- Se elimino el feature temporal de renovacion automatica de prueba: endpoint POST /api/trial/auto-renew (server.ts), banner "situacion de publico conocimiento", estado trialRenewalBanner, appIsTrial y la llamada en refreshSub (src/App.tsx).
+- Al vencer la suscripcion (trial o pago) la app vuelve a mostrar SubscriptionExpiredScreen con el aviso y boton para renovar/pagar via Mercado Pago.
+- Se agrego entrada 1.9.0 en CHANGELOG_DATA (src/App.tsx).

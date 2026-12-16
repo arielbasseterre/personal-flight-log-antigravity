@@ -7,6 +7,7 @@
 - **No hay cambios que replicar entre versiones**: todo cambio va únicamente acá.
 - El código de la V1 queda en `D:\app Antigravity\personal-flight-log sin roster` como archivo histórico: no editar ni pushear. Su servicio de Render **sigue vivo pero está en otra cuenta**, así que un push dispararía un deploy que no controlamos (y sus horas de instancia tampoco descuentan de esta cuenta).
 - **La app es solo web (PWA instalable)**: no hay build nativo. `android/`, `ios/` y `capacitor.config.ts` se retiraron en Ago-2026; `@capacitor/core|filesystem|share` se mantienen porque `Filesystem` y `Share` **se usan desde la web** para exportar/descargar archivos.
+- **Suscripción vencida (16/12/2026)**: se eliminó la renovación automática de prueba (`/api/trial/auto-renew`, banner y gating `appIsTrial`). Al vencer la suscripción (trial o pago) la app muestra `SubscriptionExpiredScreen` con el aviso y botón de pago por Mercado Pago, como antes.
 
 ## ⚠️ Regla de Oro — Base de Datos Supabase
 
@@ -29,29 +30,6 @@ El agente **NUNCA** debe ejecutar SQL contra Supabase. El usuario es el **único
 - **Única excepción**: cuando el usuario diga textualmente **"sal de modo plan y procede"**, deja de simular plan y ejecuta los cambios solicitados.
 - Después de ejecutar, vuelve a la conducta por defecto (simular plan) salvo que el usuario indique otra cosa.
 - El usuario usa **opencode web**; no asumas que el modo del sistema es visible para él. La garantía de "no cambios" la da esta regla, no el indicador de la UI.
-
-## ⚠️ FEATURE TEMPORAL — Renovación automática de prueba
-
-**Contexto:** usuarios con dificultades económicas temporales. Período de gracia: cuando la suscripción de **prueba** de un usuario está **vencida** (`subscription_end_date <= now`), al abrir la app se renueva automáticamente por **+30 días** (modo trial) y se muestra un banner.
-
-### Archivos modificados
-- `server.ts`: endpoint `POST /api/trial/auto-renew` (marcado `// ⚠️ TEMPORAL V2`).
-- `src/App.tsx`:
-  - Estado `trialRenewalBanner`.
-  - Effect `refreshSub`: si es trial vencida → llama al endpoint, actualiza el perfil y muestra el banner.
-  - Gating del screen de vencido: `if (user && !isSubscriptionActive && !appIsTrial)` → los trial nunca ven la pantalla de vencido (los pagos vencidos sí).
-  - Banner descartable renderizado tras `{content}`.
-
-### Cómo removerlo (cuando el usuario lo pida)
-Frase disparadora: **"remové el feature temporal de renovación automática de prueba"**.
-1. En `server.ts`: eliminar el endpoint `app.post("/api/trial/auto-renew", ...)` completo (buscar `TRIAL_AUTO_RENEW`).
-2. En `src/App.tsx`:
-   - Eliminar el estado `trialRenewalBanner`.
-   - Eliminar el bloque `// ⚠️ TEMPORAL V2` dentro del effect `refreshSub` (la llamada a `/api/trial/auto-renew` y `setTrialRenewalBanner(true)`).
-   - Eliminar `appIsTrial` y restaurar el gating original: `if (user && !isSubscriptionActive)`.
-   - Eliminar el banner descartable renderizado tras `{content}`.
-3. Quitar la importación de `getApiUrl` si quedó sin uso.
-4. Build + commit + push.
 
 ## API Keys
 

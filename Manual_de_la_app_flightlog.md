@@ -607,7 +607,7 @@ Tokens almacenados en tabla calendar_tokens con snapshot de settings.
 | **CORS** | ✅ Restringido a orígenes conocidos | ❌ Abierto (cualquier origen) |
 | **Service Worker** | ✅ Endpoint /sw.js con no-cache | ❌ No tiene |
 | **Schema SQL** | ✅ schema.sql consolidado (13 tablas) | ❌ Solo database.sql + migraciones |
-| **Trial 30 días** | ❌ No (solo el feature temporal de auto-renovación de pruebas vencidas) | ✅ register-with-trial |
+| **Trial 30 días** | ❌ No (renovación automática eliminada el 16/12/2026; al vencer se muestra `SubscriptionExpiredScreen` con botón de pago) | ✅ register-with-trial |
 | **@mercadopago/sdk-react** | ❌ No usa | ✅ Dependencia presente |
 | **Edge Function bug report** | ❌ No (se hace en server.ts con Brevo) | ✅ send-bug-report-notification (legacy) |
 | **Tamaño server.ts** | ~2356 líneas | ~1711 líneas |

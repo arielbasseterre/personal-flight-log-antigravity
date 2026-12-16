@@ -119,13 +119,13 @@ Si como modelo necesitás una key para proponer un cambio, indicá que el usuari
 2. **Brevo IP**: Render IP `74.220.48.29` + 7 rangos CIDR de Render deben estar autorizados en Brevo → Security → Authorised IPs. Los CIDR se agregan manualmente (la importación CSV solo acepta IPs individuales). Ver rangos en `ERRORES_CONOCIDOS.md` sección 1.
 3. **Playwright**: Usar `ignoreHTTPSErrors: true` en Render por clock drift
 4. **Webhooks MP**: Siempre responder 200 aunque haya error (MP reintenta si ve error)
-5. **Trial**: la V2 no tiene trial de registro; solo existe el feature temporal de auto-renovación de pruebas vencidas (+30 días). El `register-with-trial` era exclusivo de la V1 discontinuada.
+5. **Trial / vencimiento**: la V2 no tiene trial de registro (el `register-with-trial` era exclusivo de la V1 discontinuada). La renovación automática de prueba (+30 días) y su banner se **eliminaron el 16/12/2026**: al vencer la suscripción (trial o pago) la app muestra `SubscriptionExpiredScreen` con el botón para renovar/pagar vía Mercado Pago.
 6. **MP PreApprovalPlan**: usar `back_url` (singular, string) en el body, NO `back_urls`. Nunca concatenar `&back_url=` al `init_point` (rompe el checkout).
 7. **ANAC sync TCP payload**: tipos numéricos (`horasDia`, `horasNoche`, `autoridadCertificanteID`, `finalidadID`), `origenPersonalizado`/`destinoPersonalizado` = null, incluir `vueloTripulanteID` (se descubre antes del loop vía `VueloTripulante/GetPagedList` con **`tipoTrip=TCP`**) y `vueloTripulanteIDs: null`. Sync en lotes de 50 + reintentos + barra de progreso.
 8. **Límite 500 registros/usuario** (aviso amber a 420): aplica en guardado manual (piloto + TCP, cuenta `logs.length` total) e import masivo (cliente + server).
 9. **Horas OACI**: tabla ANAC exacta (`minutesToOACI`/`elapsedToOACI`/`rawToOACI`): 0-2→0.0, 3-8→0.1, 9-14→0.2, 15-20→0.3, 21-26→0.4, 27-33→0.5, 34-39→0.6, 40-45→0.7, 46-51→0.8, 52-57→0.9, 58-60→1.0.
 10. **Matrícula**: estricto `XX-XXX` (5 letras) — validación en manual + import; normalización `LVKCE`→`LV-KCE`.
-11. **Suscripción**: `refreshSub` en App.tsx siempre fetchea sin caché; suscripción vencida → modal rojo estilizado.
+11. **Suscripción**: `refreshSub` en App.tsx siempre fetchea sin caché; suscripción vencida → pantalla roja `SubscriptionExpiredScreen` con botón de renovación (Mercado Pago). Sin renovación automática.
 12. **Calendario ICS**: incluir `NAME:` (RFC 7986) además de `X-WR-CALNAME` (Google no muestra nombre sin NAME).
 13. **server.ts creció mucho**: ~3383 líneas — considerar dividir en módulos si sigue creciendo.
 14. **ANAC Edit = PUT**: `VueloTripulante/Edit` NO acepta POST ("does not support http method 'POST'"). Usar `axios.put` en `/api/edit-anac*`.
